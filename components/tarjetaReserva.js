@@ -16,15 +16,15 @@ export default function TarjetaReserva({ reserva, alPresionar }) {
       <View style={styles.headerTarjeta}>
         <View>
           <Text style={styles.cliente}>{reserva.cliente}</Text>
-          <Text style={styles.telefono}>📞 {reserva.telefono || 'Sin telefono'}</Text>
+          <Text style={styles.telefono}>{reserva.telefono || 'Sin telefono'}</Text>
         </View>
         <View style={styles.mesaBadge}>
           <Text style={styles.mesaNumero}>{reserva.numeroMesa || reserva.mesa.split(' - ')[1]}</Text>
         </View>
       </View>
       
-      <Text style={styles.info}>📅 {reserva.fecha} - {reserva.hora}</Text>
-      <Text style={styles.info}>👥 {reserva.personas} personas</Text>
+      <Text style={styles.info}>{reserva.fecha} - {reserva.hora}</Text>
+      <Text style={styles.info}>{reserva.personas} personas</Text>
       
       <View style={styles.estadoContainer}>
         <View style={[styles.estadoBadge, { backgroundColor: colorEstado + '20' }]}>

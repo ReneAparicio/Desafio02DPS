@@ -2,38 +2,40 @@
 // asigna mesa y mesero automaticamente segun personas
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, ScrollView, KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Platform } from 'react-native';
 import BotonPersonalizado from '../components/botonPersonalizado';
 import Logo from '../components/logo';
 
-// CONTADORES PARA MESAS
-let contadorMesaPequeña = 1;
-let contadorMesaMediana = 11;
-let contadorMesaGrande = 21;
-let contadorMesaExtra = 26;
+// contadores para llevar el numero de la siguiente mesa disponible
+let contadorMesaPequeña = 1;   // mesas M1 a M10
+let contadorMesaMediana = 11;  // mesas M11 a M20
+let contadorMesaGrande = 21;   // mesas M21 a M25
+let contadorMesaExtra = 26;    // mesas M26 a M30
 
-// CONTADORES PARA MESEROS (rotación)
+// contadores para rotar a los meseros (van aumentando para que no toque el mismo siempre)
 let contadorMeseroPequeña = 0;
 let contadorMeseroMediana = 0;
 let contadorMeseroGrande = 0;
 let contadorMeseroExtra = 0;
 
-// MESEROS PARA MESAS PEQUEÑAS (1-2 personas)
+// lista de meseros para mesas de 1-2 personas
 const meserosPequeña = ['Carlos', 'Luis', 'José', 'Fernando', 'Miguel'];
 
-// MESEROS PARA MESAS MEDIANAS (3-4 personas)
+// lista de meseros para mesas de 3-4 personas
 const meserosMediana = ['Ana', 'María', 'Elena', 'Patricia', 'Silvia'];
 
-// MESEROS PARA MESAS GRANDES (5-6 personas)
+// lista de meseros para mesas de 5-6 personas
 const meserosGrande = ['Roberto', 'Francisco', 'Manuel', 'Óscar', 'Javier'];
 
-// MESEROS PARA MESAS EXTRA GRANDES (7+ personas)
+// lista de meseros para mesas de 7 o mas personas
 const meserosExtra = ['William', 'Mauricio'];
 
+// funcion que asigna un mesero segun el tipo de mesa
 function asignarMesero(tipoMesa) {
   let meseroAsignado = '';
   
   if (tipoMesa === 'pequeña') {
+    // el % hace que se vayan rotando: 0,1,2,3,4,0,1,2...
     meseroAsignado = meserosPequeña[contadorMeseroPequeña % meserosPequeña.length];
     contadorMeseroPequeña++;
   } 
@@ -53,7 +55,9 @@ function asignarMesero(tipoMesa) {
   return meseroAsignado;
 }
 
+// funcion que asigna mesa segun el numero de personas
 function asignarMesaEspecifica(numeroPersonas) {
+  // caso: 1 o 2 personas
   if (numeroPersonas <= 2) {
     if (contadorMesaPequeña <= 10) {
       const numMesa = contadorMesaPequeña;
@@ -68,6 +72,7 @@ function asignarMesaEspecifica(numeroPersonas) {
       return { mesaAsignada: 'NO HAY MESAS PEQUEÑAS DISPONIBLES', numeroMesa: '', mesero: '' };
     }
   } 
+  // caso: 3 o 4 personas
   else if (numeroPersonas <= 4) {
     if (contadorMesaMediana <= 20) {
       const numMesa = contadorMesaMediana;
@@ -82,6 +87,7 @@ function asignarMesaEspecifica(numeroPersonas) {
       return { mesaAsignada: 'NO HAY MESAS MEDIANAS DISPONIBLES', numeroMesa: '', mesero: '' };
     }
   } 
+  // caso: 5 o 6 personas
   else if (numeroPersonas <= 6) {
     if (contadorMesaGrande <= 25) {
       const numMesa = contadorMesaGrande;
@@ -96,6 +102,7 @@ function asignarMesaEspecifica(numeroPersonas) {
       return { mesaAsignada: 'NO HAY MESAS GRANDES DISPONIBLES', numeroMesa: '', mesero: '' };
     }
   } 
+  // caso: 7 o mas personas
   else {
     if (contadorMesaExtra <= 30) {
       const numMesa = contadorMesaExtra;
@@ -113,6 +120,7 @@ function asignarMesaEspecifica(numeroPersonas) {
 }
 
 export default function NuevaReservaScreen({ navigation, route }) {
+  // estados para guardar lo que escribe la empleada
   const [nombreCliente, setNombreCliente] = useState('');
   const [telefono, setTelefono] = useState('');
   const [fecha, setFecha] = useState('');
@@ -122,6 +130,7 @@ export default function NuevaReservaScreen({ navigation, route }) {
   const [numeroMesa, setNumeroMesa] = useState('');
   const [meseroAsignado, setMeseroAsignado] = useState('');
 
+  // cuando cambia el numero de personas, se recalcula mesa y mesero
   function actualizarMesa(personas) {
     const personasNumero = parseInt(personas) || 0;
     const { mesaAsignada, numeroMesa, mesero } = asignarMesaEspecifica(personasNumero);
@@ -130,11 +139,13 @@ export default function NuevaReservaScreen({ navigation, route }) {
     setMeseroAsignado(mesero);
   }
 
+  // se ejecuta cada vez que la empleada escribe en el campo de personas
   function handlePersonasChange(texto) {
     setNumeroPersonas(texto);
     actualizarMesa(texto);
   }
 
+  // limpiar todos los campos del formulario
   function limpiarFormulario() {
     setNombreCliente('');
     setTelefono('');
@@ -146,8 +157,9 @@ export default function NuevaReservaScreen({ navigation, route }) {
     setMeseroAsignado('');
   }
 
+  // guardar la reserva y enviarla al listado
   function guardarReserva() {
-    // VALIDAR CAMPOS UNO POR UNO
+    // validar que ningun campo este vacio
     if (!nombreCliente.trim()) {
       Alert.alert('Error', 'El nombre del cliente es obligatorio');
       return;
@@ -157,11 +169,11 @@ export default function NuevaReservaScreen({ navigation, route }) {
       return;
     }
     if (!fecha.trim()) {
-      Alert.alert('Error', 'La fecha es obligatoria (Ej: 15/04/2026)');
+      Alert.alert('Error', 'La fecha es obligatoria');
       return;
     }
     if (!hora.trim()) {
-      Alert.alert('Error', 'La hora es obligatoria (Ej: 19:00)');
+      Alert.alert('Error', 'La hora es obligatoria');
       return;
     }
     if (!numeroPersonas || parseInt(numeroPersonas) <= 0) {
@@ -173,148 +185,161 @@ export default function NuevaReservaScreen({ navigation, route }) {
       return;
     }
 
-    // CREAR RESERVA
+    // crear el objeto con los datos de la reserva
     const nuevaReserva = {
-      id: Date.now(),
+      id: Date.now(),           // id unico basado en la hora actual
       cliente: nombreCliente,
       telefono: telefono,
       fecha: fecha,
       hora: hora,
       personas: parseInt(numeroPersonas),
-      mesa: mesaAsignada,
       numeroMesa: numeroMesa,
+      mesa: mesaAsignada,
       mesero: meseroAsignado,
-      estado: 'Confirmada'
+      estado: 'Confirmada'      // por defecto se confirma al registrar
     };
 
-    // VERIFICAR QUE EXISTA LA FUNCION Y EJECUTARLA
+    // enviar la reserva a la pantalla de listado
     if (route.params?.onRegresar) {
       route.params.onRegresar(nuevaReserva);
-    } else {
-      console.log('ERROR: No se encontró la función onRegresar');
     }
 
-    // LIMPIAR FORMULARIO
+    // limpiar el formulario para la siguiente reserva
     limpiarFormulario();
 
-    // MOSTRAR ALERTA DE EXITO
+    // mostrar mensaje de exito
     Alert.alert(
       'RESERVA REGISTRADA',
-      `Cliente: ${nombreCliente}\nMesa: ${numeroMesa}\nMesero: ${meseroAsignado}\nPersonas: ${numeroPersonas}\nFecha: ${fecha}\nHora: ${hora}`,
+      `Cliente: ${nombreCliente}\nMesa: ${numeroMesa}\nMesero: ${meseroAsignado}\nPersonas: ${numeroPersonas}`,
       [
         { 
-          text: 'Registrar otro cliente', 
-          onPress: () => limpiarFormulario(),
-          style: 'default'
+          text: 'Registrar otro', 
+          onPress: () => limpiarFormulario()
         },
         { 
           text: 'Ver reservas', 
-          onPress: () => navigation.goBack(),
-          style: 'cancel'
+          onPress: () => navigation.goBack()
         }
       ]
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Logo tamaño={60} />
-      <Text style={styles.titulo}>REGISTRAR CLIENTE</Text>
-      <Text style={styles.subtitulo}>Ingrese los datos del cliente</Text>
+    // KeyboardAvoidingView evita que el teclado tape los campos
+    <KeyboardAvoidingView 
+      style={{ flex: 1 }} 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      {/* tocar fuera del teclado lo cierra */}
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+          
+          {/* logo y titulos */}
+          <Logo tamaño={60} />
+          <Text style={styles.titulo}>REGISTRAR CLIENTE</Text>
+          <Text style={styles.subtitulo}>Ingrese los datos del cliente</Text>
 
-      <View style={styles.formContainer}>
-        <Text style={styles.label}>Nombre del Cliente</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej: Juan Perez"
-          placeholderTextColor="#888888"
-          value={nombreCliente}
-          onChangeText={setNombreCliente}
-        />
+          {/* formulario */}
+          <View style={styles.formContainer}>
+            
+            <Text style={styles.label}>Nombre del Cliente</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ej: Juan Perez"
+              placeholderTextColor="#888888"
+              value={nombreCliente}
+              onChangeText={setNombreCliente}
+            />
 
-        <Text style={styles.label}>Teléfono</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej: 7000-1234"
-          placeholderTextColor="#888888"
-          value={telefono}
-          onChangeText={setTelefono}
-          keyboardType="phone-pad"
-        />
+            <Text style={styles.label}>Teléfono</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ej: 7000-1234"
+              placeholderTextColor="#888888"
+              value={telefono}
+              onChangeText={setTelefono}
+              keyboardType="phone-pad"
+            />
 
-        <Text style={styles.label}>Fecha (DD/MM/AAAA)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej: 15/04/2026"
-          placeholderTextColor="#888888"
-          value={fecha}
-          onChangeText={setFecha}
-        />
+            <Text style={styles.label}>Fecha (DD/MM/AAAA)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ej: 16/04/2026"
+              placeholderTextColor="#888888"
+              value={fecha}
+              onChangeText={setFecha}
+            />
 
-        <Text style={styles.label}>Hora (HH:MM)</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej: 19:00"
-          placeholderTextColor="#888888"
-          value={hora}
-          onChangeText={setHora}
-        />
+            <Text style={styles.label}>Hora (HH:MM)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ej: 19:00"
+              placeholderTextColor="#888888"
+              value={hora}
+              onChangeText={setHora}
+            />
 
-        <Text style={styles.label}>Número de Personas</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej: 4"
-          placeholderTextColor="#888888"
-          value={numeroPersonas}
-          onChangeText={handlePersonasChange}
-          keyboardType="numeric"
-        />
+            <Text style={styles.label}>Número de Personas</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ej: 4"
+              placeholderTextColor="#888888"
+              value={numeroPersonas}
+              onChangeText={handlePersonasChange}
+              keyboardType="numeric"
+            />
 
-        {mesaAsignada !== '' && !mesaAsignada.includes('NO HAY') && (
-          <View style={styles.mesaContainer}>
-            <Text style={styles.mesaLabel}>🪑 MESA ASIGNADA</Text>
-            <Text style={styles.mesaNumero}>{numeroMesa}</Text>
-            <Text style={styles.mesaTipo}>{mesaAsignada}</Text>
-            <Text style={styles.meseroNombre}>Mesero: {meseroAsignado}</Text>
+            {/* mostrar la mesa y mesero que se asignaron automaticamente */}
+            {mesaAsignada !== '' && !mesaAsignada.includes('NO HAY') && (
+              <View style={styles.mesaContainer}>
+                <Text style={styles.mesaLabel}>MESA ASIGNADA</Text>
+                <Text style={styles.mesaNumero}>{numeroMesa}</Text>
+                <Text style={styles.mesaTipo}>{mesaAsignada}</Text>
+                <Text style={styles.meseroNombre}>Mesero: {meseroAsignado}</Text>
+              </View>
+            )}
+
+            {/* mensaje de error si no hay mesas disponibles */}
+            {mesaAsignada.includes('NO HAY') && (
+              <View style={styles.mesaContainerError}>
+                <Text style={styles.mesaLabelError}>NO HAY MESAS DISPONIBLES</Text>
+                <Text style={styles.mesaTipoError}>{mesaAsignada}</Text>
+              </View>
+            )}
+
+            {/* boton para guardar la reserva */}
+            <BotonPersonalizado titulo="REGISTRAR RESERVA" alPresionar={guardarReserva} />
           </View>
-        )}
-
-        {mesaAsignada.includes('NO HAY') && (
-          <View style={styles.mesaContainerError}>
-            <Text style={styles.mesaLabelError}>NO HAY MESAS DISPONIBLES</Text>
-            <Text style={styles.mesaTipoError}>{mesaAsignada}</Text>
-          </View>
-        )}
-
-        <BotonPersonalizado titulo="REGISTRAR RESERVA" alPresionar={guardarReserva} />
-      </View>
-    </ScrollView>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
 
+// estilos de la pantalla
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#0A0A0A',  // fondo negro
     padding: 20
   },
   titulo: {
     fontSize: 24,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: '#D4AF37',
-    letterSpacing: 2,
+    color: '#D4AF37',  // dorado
     marginBottom: 5,
     marginTop: 10
   },
   subtitulo: {
     fontSize: 14,
     textAlign: 'center',
-    color: '#AAAAAA',
+    color: '#AAAAAA',  // gris claro
     marginBottom: 30
   },
   formContainer: {
-    marginTop: 10
+    marginTop: 10,
+    paddingBottom: 50
   },
   label: {
     fontSize: 14,
@@ -324,13 +349,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold'
   },
   input: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#1A1A1A',  // gris oscuro
     borderWidth: 1,
-    borderColor: '#D4AF37',
+    borderColor: '#D4AF37',  // borde dorado
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#FFFFFF'
+    color: '#FFFFFF'  // texto blanco
   },
   mesaContainer: {
     backgroundColor: '#1A1A1A',
@@ -343,7 +368,7 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   mesaContainerError: {
-    backgroundColor: '#3D1A1A',
+    backgroundColor: '#3D1A1A',  // rojo oscuro para error
     padding: 15,
     borderRadius: 8,
     marginTop: 20,
